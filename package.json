@@ -1,0 +1,26 @@
+{
+  "name": "@llmfork/starter-llmfork-budget-guard",
+  "version": "0.1.0",
+  "description": "TypeScript-first starter kit for opt-in llmfork/budget-guard routing and X-LLMFork-Resolved-Model telemetry inspection",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://llmfork.com/agents",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/llmfork/llmfork-budget-guard.git"
+  },
+  "keywords": ["llm-gateway", "budget-guard", "ai-agents", "cost-control", "llmfork", "openai", "anthropic"],
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "tsx --env-file-if-exists=.env src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
