@@ -41,7 +41,18 @@ npm run typecheck
 npm start
 ```
 
-Funding: `USDC`/`USDT` from `$5.00` across 7 networks (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20, Ethereum ERC-20**) — `$0.00` gateway fee on L2/BSC/TON. See [llmfork.com/pay](https://llmfork.com/pay).
+Funding: `USDC`/`USDT` from `$5.00` at `$0.00` gateway fee on L2/BSC/TON across 7 networks (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20, Ethereum ERC-20**) at live Console rates. See [llmfork.com/pay](https://llmfork.com/pay).
+
+### DeepSeek Harness, Hermes Multi-Agent & Per-Branch Budget Examples (`examples/`)
+
+- [`examples/deepseek-harness-hermes.ts`](examples/deepseek-harness-hermes.ts) — Typed multi-agent harness client dispatching `/v1/messages` (`planner`) and `/v1/chat/completions` (`coder`, `fast_triage`) against `https://api.llmfork.com`, tagging requests with `X-LLMFork-Tag`, reading `x-llmfork-key-budget-remaining-uusd`, and halting cleanly on `HTTP 402` (`key_spend_cap_exceeded`, falling back to `unknown_402` on non-JSON/untagged `402` payloads) with zero infinite retries.
+- [`examples/hermes-multi-agent.json`](examples/hermes-multi-agent.json) — Declarative Hermes role routing map (`planner` -> `anthropic/claude-opus-5.5` via `/v1/messages`, `coder` -> `anthropic/claude-sonnet-5.5` via `/v1/chat/completions`, `fast_triage` -> `deepseek/deepseek-v4.1-flash` with opt-in `llmfork/budget-guard` fallback via `/v1/chat/completions`).
+- [`examples/per-branch-budget-env.sh`](examples/per-branch-budget-env.sh) — Sourceable bash helper validating `LLMFORK_API_KEY`, exporting `LLMFORK_BASE_URL` and `X_LLMFORK_TAG="branch:<git-branch>"` into the caller shell, and running a `$0.00` `llmfork/ping` preflight check (supports `--skip-preflight` for offline env export).
+
+```bash
+source examples/per-branch-budget-env.sh
+npx tsx examples/deepseek-harness-hermes.ts
+```
 
 ---
 

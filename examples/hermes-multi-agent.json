@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "gateway": {
+    "baseUrl": "https://api.llmfork.com/v1",
+    "anthropicRootUrl": "https://api.llmfork.com",
+    "apiKeyEnv": "LLMFORK_API_KEY"
+  },
+  "roles": {
+    "planner": {
+      "model": "anthropic/claude-opus-5.5",
+      "protocol": "anthropic_messages",
+      "endpoint": "/v1/messages",
+      "tagSuffix": "planner"
+    },
+    "coder": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "protocol": "openai_chat",
+      "endpoint": "/v1/chat/completions",
+      "tagSuffix": "coder"
+    },
+    "fast_triage": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "fallbackModel": "llmfork/budget-guard",
+      "protocol": "openai_chat",
+      "endpoint": "/v1/chat/completions",
+      "tagSuffix": "triage"
+    }
+  },
+  "guardrails": {
+    "tagHeader": "X-LLMFork-Tag",
+    "budgetRemainingHeader": "x-llmfork-key-budget-remaining-uusd",
+    "haltOnHttpStatuses": [402],
+    "retryOnBudgetExhausted": false,
+    "dryRunPingModel": "llmfork/ping"
+  }
+}
