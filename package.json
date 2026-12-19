@@ -16,7 +16,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "start": "tsx --env-file-if-exists=.env src/index.ts"
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "budget-status": "tsx examples/budget-status-bar.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

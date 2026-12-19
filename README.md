@@ -48,11 +48,21 @@ Funding: `USDC`/`USDT` from `$5.00` at `$0.00` gateway fee on L2/BSC/TON across 
 - [`examples/deepseek-harness-hermes.ts`](examples/deepseek-harness-hermes.ts) — Typed multi-agent harness client dispatching `/v1/messages` (`planner`) and `/v1/chat/completions` (`coder`, `fast_triage`) against `https://api.llmfork.com`, tagging requests with `X-LLMFork-Tag`, reading `x-llmfork-key-budget-remaining-uusd`, and halting cleanly on `HTTP 402` (`key_spend_cap_exceeded`, falling back to `unknown_402` on non-JSON/untagged `402` payloads) with zero infinite retries.
 - [`examples/hermes-multi-agent.json`](examples/hermes-multi-agent.json) — Declarative Hermes role routing map (`planner` -> `anthropic/claude-opus-5.5` via `/v1/messages`, `coder` -> `anthropic/claude-sonnet-5.5` via `/v1/chat/completions`, `fast_triage` -> `deepseek/deepseek-v4.1-flash` with opt-in `llmfork/budget-guard` fallback via `/v1/chat/completions`).
 - [`examples/per-branch-budget-env.sh`](examples/per-branch-budget-env.sh) — Sourceable bash helper validating `LLMFORK_API_KEY`, exporting `LLMFORK_BASE_URL` and `X_LLMFORK_TAG="branch:<git-branch>"` into the caller shell, and running a `$0.00` `llmfork/ping` preflight check (supports `--skip-preflight` for offline env export).
+- [`examples/pre-commit-branch-key-check.sh`](examples/pre-commit-branch-key-check.sh) — Reusable git `pre-commit` hook blocking staged `.env` files, scanning added lines for `sk-lfrk-v1-...` tokens without printing secrets, and enforcing branch-scoped Task Budget Passes under opt-in `LLMFORK_BRANCH_KEY_GUARD=1` via SHA-256 comparison against `.git/llmfork-main-key.sha256`.
+- [`examples/budget-status-bar.ts`](examples/budget-status-bar.ts) — Zero-dependency, pure `BigInt` status bar parser for `curl -D` header files (`--headers-file`) or stdin (`--stdin`). Formats `x-llmfork-key-budget-limit-uusd`, `x-llmfork-key-budget-remaining-uusd`, `x-llmfork-cache-ratio`, and `x-llmfork-resolved-model`.
 
 ```bash
 source examples/per-branch-budget-env.sh
 npx tsx examples/deepseek-harness-hermes.ts
+npm run budget-status -- --headers-file .llmfork-last-headers
 ```
+
+### Task Budget Passes (`59` Models / `17` Labs)
+
+For isolated agent runs or Git branches, mint a scoped **Task Budget Pass** with an explicit `maxSpendUusd` cap across all `59` whitelisted models in `17` labs:
+- **Graceful stop:** optional `SOFT_FINAL_TURN` lets the agent summarize before hard cutoff.
+- **Fail-closed halt:** once exhausted, requests stop cleanly with `HTTP 402` (`key_spend_cap_exceeded`) before upstream dispatch.
+- **In-Place Extend:** top up the same key's budget in the Console without rotating credentials or invalidating your active KV-cache prefix.
 
 ---
 
