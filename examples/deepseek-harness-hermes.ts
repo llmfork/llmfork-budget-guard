@@ -65,7 +65,14 @@ export interface HarnessTurnHalted {
 
 export type HarnessTurnResult = HarnessTurnOk | HarnessTurnHalted;
 
-function parseBudgetErrorPayload(rawText: string): { code: string; message: string } {
+function parseBudgetErrorPayload(
+  rawText: string,
+  headerErrorCode?: string | null,
+): { code: string; message: string } {
+  const normalizedHeaderCode =
+    typeof headerErrorCode === 'string' && headerErrorCode.trim().length > 0
+      ? headerErrorCode.trim()
+      : null;
   try {
     const parsed = JSON.parse(rawText) as {
       error?: { code?: unknown; message?: unknown };
@@ -73,11 +80,12 @@ function parseBudgetErrorPayload(rawText: string): { code: string; message: stri
       message?: unknown;
     };
     const code =
-      typeof parsed.error?.code === 'string' && parsed.error.code.length > 0
+      normalizedHeaderCode ??
+      (typeof parsed.error?.code === 'string' && parsed.error.code.length > 0
         ? parsed.error.code
         : typeof parsed.code === 'string' && parsed.code.length > 0
           ? parsed.code
-          : 'unknown_402';
+          : 'unknown_402');
     const message =
       typeof parsed.error?.message === 'string'
         ? parsed.error.message
@@ -86,7 +94,7 @@ function parseBudgetErrorPayload(rawText: string): { code: string; message: stri
           : rawText;
     return { code, message };
   } catch {
-    return { code: 'unknown_402', message: rawText };
+    return { code: normalizedHeaderCode ?? 'unknown_402', message: rawText };
   }
 }
 
@@ -148,7 +156,10 @@ export async function runHermesHarnessTurn(
 
   if (res.status === 402) {
     const rawText = await res.text();
-    const parsed = parseBudgetErrorPayload(rawText);
+    const parsed = parseBudgetErrorPayload(
+      rawText,
+      res.headers.get('x-llmfork-error-code'),
+    );
     return {
       halted: true,
       httpStatus: 402,
